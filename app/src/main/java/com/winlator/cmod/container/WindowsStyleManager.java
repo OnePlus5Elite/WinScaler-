@@ -199,11 +199,11 @@ public final class WindowsStyleManager {
     private static void writePersonalization(WineRegistryEditor registry) {
         registry.setDwordValue(PERSONALIZE_KEY, "AppsUseLightTheme", 0);
         registry.setDwordValue(PERSONALIZE_KEY, "SystemUsesLightTheme", 0);
+        registry.setDwordValue(PERSONALIZE_KEY, "EnableTransparency", 1);
     }
 
     private static void writeAccent(WineRegistryEditor registry, String style) {
         if (!WindowsStyle.isWindows11(style)) return;
-        registry.setDwordValue(PERSONALIZE_KEY, "EnableTransparency", 1);
         registry.setDwordValue(DWM_KEY, "ColorPrevalence", 0);
         registry.setDwordValue(DWM_KEY, "AccentColor", 0xFFD47800);
         registry.setDwordValue(DWM_KEY, "ColorizationColor", 0xC40078D4);
