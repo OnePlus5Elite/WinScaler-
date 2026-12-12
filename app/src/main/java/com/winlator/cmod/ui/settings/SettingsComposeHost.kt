@@ -130,6 +130,8 @@ data class SettingsModel(
     val wineDebug: Boolean,
     val wineDebugChannels: String,
     val box64Logs: Boolean,
+    val verboseLogs: Boolean,
+    val sessionLogs: Boolean,
     val customApiKeyEnabled: Boolean,
     val customApiKey: String,
     val contentsUrl: String,
@@ -381,9 +383,19 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
                 }
             }
 
-            item("logs-title") { SectionTitle(stringResource(R.string.logs)) }
+            item("logs-title") { SectionTitle(stringResource(R.string.diag_title)) }
             item("logs") {
                 GroupCard {
+                    ToggleRow(stringResource(R.string.diag_verbose_logs), model.verboseLogs) { callbacks.onBooleanChanged("enable_verbose_logs", it) }
+                    Text(
+                        stringResource(R.string.diag_verbose_warning),
+                        modifier = Modifier.padding(start = 15.dp, end = 15.dp, bottom = 10.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    GroupDivider()
+                    ToggleRow(stringResource(R.string.diag_save_logs), model.sessionLogs) { callbacks.onBooleanChanged("enable_session_logs", it) }
+                    GroupDivider()
                     ToggleRow(stringResource(R.string.enable_wine_debug), model.wineDebug) { callbacks.onBooleanChanged("enable_wine_debug", it) }
                     if (model.wineDebug) {
                         GroupDivider()

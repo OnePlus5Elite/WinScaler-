@@ -20,15 +20,20 @@ import com.winlator.cmod.core.StringUtils;
  */
 public final class LaunchEnv {
     public static final String DEFAULT_DEBUG_CHANNELS = "warn,err,fixme";
+    /** Settings › Diagnostics › Verbose logs: useful for a crash report, never +all. */
+    public static final String VERBOSE_DEBUG_CHANNELS = "loaddll,seh,module,d3d,vulkan";
 
     private LaunchEnv() {}
 
     public static void base(EnvVars env, SharedPreferences prefs, String lcAll, String wineprefix) {
         env.put("LC_ALL", lcAll);
         env.put("WINEPREFIX", wineprefix);
+        boolean verbose = prefs.getBoolean("enable_verbose_logs", false);
         boolean debug = prefs.getBoolean("enable_wine_debug", false);
         String channels = prefs.getString("wine_debug_channels", DEFAULT_DEBUG_CHANNELS);
-        env.put("WINEDEBUG", debug && channels != null && !channels.isEmpty() ? "+" + channels.replace(",", ",+") : "-all");
+        if (verbose) channels = VERBOSE_DEBUG_CHANNELS;
+        env.put("WINEDEBUG", (verbose || debug) && channels != null && !channels.isEmpty()
+                ? "+" + channels.replace(",", ",+") : "-all");
     }
 
     public static void user(EnvVars env, Container container, Shortcut shortcut) {

@@ -278,6 +278,12 @@
     <string name="logs">Logs</string>
     <string name="enable_wine_debug">Enable Wine debug</string>
     <string name="enable_box64_logs">Enable Box64 logs</string>
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_verbose_logs">Verbose logs</string>
+    <string name="diag_verbose_warning">Verbose logs slow the game down and use more space.</string>
+    <string name="diag_save_logs">Save logs</string>
+    <string name="diag_save_logs_summary">Keep a folder for each launch so a crash can be investigated.</string>
+    <string name="diag_export_game">Export logs</string>
     <string name="export">Export</string>
     <string name="logs_exported_to">Logs exported to</string>
     <string name="general">General</string>

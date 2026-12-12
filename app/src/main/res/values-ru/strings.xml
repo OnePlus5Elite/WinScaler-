@@ -233,6 +233,12 @@
     <string name="logs">Логи</string>
     <string name="enable_wine_debug">Отладка Wine</string>
     <string name="enable_box64_logs">Логи Box64</string>
+    <string name="diag_title">Диагностика</string>
+    <string name="diag_verbose_logs">Подробные логи</string>
+    <string name="diag_verbose_warning">Подробные логи замедляют игру и занимают больше места.</string>
+    <string name="diag_save_logs">Сохранять логи</string>
+    <string name="diag_save_logs_summary">Хранить папку каждого запуска, чтобы можно было разобрать краш.</string>
+    <string name="diag_export_game">Экспорт логов</string>
     <string name="general">Общие</string>
     <string name="startup_selection">Режим запуска</string>
     <string name="sync_cpu_topology">Синхронизировать с Wine</string>
