@@ -7,6 +7,7 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
 
 import com.winlator.cmod.R;
 import com.winlator.cmod.core.AppUtils;
@@ -58,23 +59,29 @@ public class DebugDialog extends ContentDialog implements Callback<String> {
             ((ImageButton)v).setImageResource(getPaused() ? R.drawable.ui_ic_m_play : R.drawable.ui_ic_m_pause);
         });
         llBottomBarPanel.addView(toolbarView);
+        if (!PreferenceManager.getDefaultSharedPreferences(context).getBoolean("enable_session_logs", true))
+            return;
         try {
             writer = new BufferedWriter(new FileWriter(logView.getLogFile(context)));
             // The tail (what the game printed before it closed) reaches the file within 0.5 s.
             java.util.concurrent.ScheduledExecutorService flusher = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
                 Thread t = new Thread(r, "LogFlush"); t.setDaemon(true); return t;
             });
-            final BufferedWriter w = writer;
-            flusher.scheduleWithFixedDelay(() -> { try { w.flush(); } catch (IOException ignored) {} }, 500, 500, java.util.concurrent.TimeUnit.MILLISECONDS);
+            flusher.scheduleWithFixedDelay(() -> {
+                try { if (writer != null) writer.flush(); } catch (IOException ignored) {}
+            }, 500, 500, java.util.concurrent.TimeUnit.MILLISECONDS);
         }
         catch (IOException e) {
-            throw new RuntimeException(e);
+            // Diagnostics must never stop a launch: the window still works without its file.
+            writer = null;
+            android.util.Log.w("DebugDialog", "cannot open console log", e);
         }
     }
 
     @Override
     public void call(final String line) {
         if (!getPaused()) logView.append(line+"\n");
+        if (writer == null) return;
         try {
             writer.write(line + "\n");
             // Flushing every line made heavy logs (+relay) crawl; flush in batches and often enough
@@ -87,7 +94,8 @@ public class DebugDialog extends ContentDialog implements Callback<String> {
             }
         }
         catch (IOException e) {
-            throw new RuntimeException(e);
+            writer = null;
+            android.util.Log.w("DebugDialog", "console log write failed", e);
         }
     }
     

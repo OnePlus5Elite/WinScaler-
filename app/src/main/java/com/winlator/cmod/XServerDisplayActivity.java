@@ -202,6 +202,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         setupScreenHelpers();
         setupDrawer();
         boolean enableLogs = preferences.getBoolean("enable_wine_debug", false)
+                || preferences.getBoolean("enable_verbose_logs", false)
                 || preferences.getBoolean("enable_box64_logs", false);
         sidebar.wire(enableLogs);
         quickMenuLogs = enableLogs;
@@ -635,6 +636,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        com.winlator.cmod.session.SessionLogger.finish(-1, "game screen closed");
         com.winlator.cmod.store.steam.AchievementWatcher.stop();
         com.winlator.cmod.store.epic.EpicAchievements.stop();
         com.winlator.cmod.store.steam.SteamPlaying.stop();

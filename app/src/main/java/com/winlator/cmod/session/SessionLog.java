@@ -41,6 +41,9 @@ public final class SessionLog {
     public static DebugDialog install(Activity activity, boolean enableLogs, Shortcut shortcut, String dxwrapperConfig,
                                       Supplier<String> configuredDriver, Host host) {
         ProcessHelper.removeAllDebugCallbacks();
+        ProcessHelper.removeAllOutputCallbacks();
+        if (SessionLogger.start(activity, shortcut))
+            ProcessHelper.addOutputCallback(SessionLogger::onLine);
         DebugDialog debugDialog = null;
         if (enableLogs) {
             LogView.setFilename(executableName(shortcut));
@@ -65,10 +68,12 @@ public final class SessionLog {
             if (m.find()) {
                 dxvkFound[0] = true;
                 host.dxvkBuild(m.group(1));
+                SessionLogger.noteDetected(m.group(1), null, null);
             }
         });
         ProcessHelper.addDebugCallback(new ApiSniffer(dxwrapperConfig, label -> {
             host.api(label);
+            SessionLogger.noteDetected(null, label, null);
             return kotlin.Unit.INSTANCE;
         }));
         ProcessHelper.addDebugCallback(new DriverSniffer(found -> {
@@ -78,6 +83,7 @@ public final class SessionLog {
             if (found.startsWith("driver ") && configured != null && !configured.isEmpty() && !"System".equalsIgnoreCase(configured))
                 label = configured + " (" + found + ")";
             host.driver(label);
+            SessionLogger.noteDetected(null, null, label);
             return kotlin.Unit.INSTANCE;
         }));
         return debugDialog;

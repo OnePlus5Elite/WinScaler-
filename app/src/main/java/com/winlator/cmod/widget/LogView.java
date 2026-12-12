@@ -20,6 +20,7 @@ import com.winlator.cmod.SettingsFragment;
 import com.winlator.cmod.contentdialog.DebugDialog;
 import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.UnitUtils;
+import com.winlator.cmod.session.SessionLogger;
 import com.winlator.cmod.math.Mathf;
 
 import java.io.File;
@@ -240,6 +241,9 @@ public class LogView extends View {
     }
 
     public static File getLogFile(Context context) {
+        File sessionDir = SessionLogger.currentDirectory();
+        if (sessionDir != null) return new File(sessionDir, "console.txt");
+
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         String winlatorPath = sp.getString("winlator_path_uri", null);
         File logsDir;

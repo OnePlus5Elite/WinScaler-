@@ -733,14 +733,21 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             updatePrefixBeforeWaylandSession(execEnvVars, wineLauncher, rootDir, imageFs);
         }
 
-        return ProcessHelper.exec(command, execEnvVars.toStringArray(), rootDir, (status) -> {
+        String[] launchEnv = execEnvVars.toStringArray();
+        com.winlator.cmod.session.SessionLogger.noteLaunch(command, launchEnv, rootDir, wineInfo);
+        int launchedPid = ProcessHelper.exec(command, launchEnv, rootDir, (status) -> {
             synchronized (lock) {
                 pid = -1;
             }
 
+            com.winlator.cmod.session.SessionLogger.finish(status,
+                    status == 0 ? null : "process exited with code " + status);
             if (terminationCallback != null)
                 terminationCallback.call(status);
         });
+        if (launchedPid == -1)
+            com.winlator.cmod.session.SessionLogger.finish(-1, "process could not start");
+        return launchedPid;
     }
 
     private void addBox64EnvVars(EnvVars envVars, boolean enableLogs) {

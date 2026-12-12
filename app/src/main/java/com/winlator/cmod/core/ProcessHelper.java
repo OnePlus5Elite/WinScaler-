@@ -19,6 +19,12 @@ import java.util.concurrent.Executors;
 public abstract class ProcessHelper {
     public static final boolean PRINT_DEBUG = true; // FIXME change to false
     private static final ArrayList<Callback<String>> debugCallbacks = new ArrayList<>();
+    private static final ArrayList<OutputCallback> outputCallbacks = new ArrayList<>();
+
+    /** Receives the same lines as the log window, with the stream they came from. */
+    public interface OutputCallback {
+        void onLine(String line, boolean stderr);
+    }
     private static final byte SIGCONT = 18;
     private static final byte SIGSTOP = 19;
     private static final byte SIGTERM = 15;
@@ -89,7 +95,7 @@ public abstract class ProcessHelper {
             ProcessBuilder pb = new ProcessBuilder(splitCommand);
             pb.directory(workingDir);
             pb.environment().putAll(EnvironmentManager.getEnvVars());
-            if (debugCallbacks.isEmpty()) {
+            if (debugCallbacks.isEmpty() && outputCallbacks.isEmpty()) {
                 File null_file = new File("/dev/null");
                 pb.redirectError(null_file);
                 pb.redirectOutput(null_file);
@@ -104,9 +110,9 @@ public abstract class ProcessHelper {
             pidField.setAccessible(false);
             Log.d("ProcessHelper", "Process started with pid: " + pid);
 
-            if (!debugCallbacks.isEmpty()) {
-                createDebugThread(process.getInputStream());
-                createDebugThread(process.getErrorStream());
+            if (!debugCallbacks.isEmpty() || !outputCallbacks.isEmpty()) {
+                createDebugThread(process.getInputStream(), false);
+                createDebugThread(process.getErrorStream(), true);
             }
 
             if (terminationCallback != null) createWaitForThread(process, terminationCallback);
@@ -118,7 +124,7 @@ public abstract class ProcessHelper {
         return pid;
     }
 
-    private static void createDebugThread(final InputStream inputStream) {
+    private static void createDebugThread(final InputStream inputStream, final boolean stderr) {
         Executors.newSingleThreadExecutor().execute(() -> {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
                 String line;
@@ -127,6 +133,11 @@ public abstract class ProcessHelper {
                     synchronized (debugCallbacks) {
                         if (!debugCallbacks.isEmpty()) {
                             for (Callback<String> callback : debugCallbacks) callback.call(line);
+                        }
+                    }
+                    synchronized (outputCallbacks) {
+                        if (!outputCallbacks.isEmpty()) {
+                            for (OutputCallback callback : outputCallbacks) callback.onLine(line, stderr);
                         }
                     }
                 }
@@ -170,6 +181,25 @@ public abstract class ProcessHelper {
         synchronized (debugCallbacks) {
             debugCallbacks.remove(callback);
             Log.d("ProcessHelper", "Removed debug callback: " + callback.toString());
+        }
+    }
+
+    public static void removeAllOutputCallbacks() {
+        synchronized (outputCallbacks) {
+            outputCallbacks.clear();
+            Log.d("ProcessHelper", "All output callbacks removed");
+        }
+    }
+
+    public static void addOutputCallback(OutputCallback callback) {
+        synchronized (outputCallbacks) {
+            if (!outputCallbacks.contains(callback)) outputCallbacks.add(callback);
+        }
+    }
+
+    public static void removeOutputCallback(OutputCallback callback) {
+        synchronized (outputCallbacks) {
+            outputCallbacks.remove(callback);
         }
     }
 
