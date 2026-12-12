@@ -115,6 +115,7 @@ public final class WindowsStyleManager {
     }
 
     public static long wallpaperStamp(Container container) {
+        if (container == null) return 0L;
         File rootDir = container.getRootDir();
         if (rootDir == null) return 0L;
         File file = getWallpaperFile(container);
