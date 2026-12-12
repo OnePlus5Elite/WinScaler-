@@ -238,7 +238,16 @@
     <string name="diag_verbose_warning">Подробные логи замедляют игру и занимают больше места.</string>
     <string name="diag_save_logs">Сохранять логи</string>
     <string name="diag_save_logs_summary">Хранить папку каждого запуска, чтобы можно было разобрать краш.</string>
+    <string name="diag_export_all">Экспорт всех логов</string>
+    <string name="diag_export_all_summary">Собрать последние логи всех игр в один ZIP-архив.</string>
+    <string name="diag_clear_logs">Очистить логи</string>
+    <string name="diag_clear_logs_summary">Удалить все сохранённые диагностические логи.</string>
     <string name="diag_export_game">Экспорт логов</string>
+    <string name="diag_export_empty">Сохранённых логов пока нет.</string>
+    <string name="diag_export_done">Логи сохранены: %1$s</string>
+    <string name="diag_export_failed">Не удалось создать архив логов.</string>
+    <string name="diag_clear_confirm">Удалить все сохранённые диагностические логи?</string>
+    <string name="diag_clear_done">Логи удалены.</string>
     <string name="general">Общие</string>
     <string name="startup_selection">Режим запуска</string>
     <string name="sync_cpu_topology">Синхронизировать с Wine</string>

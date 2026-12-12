@@ -736,6 +736,15 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 }
             }
             LibraryActionTileCompat(
+                Icons.Outlined.FileUpload,
+                uiStr(R.string.diag_export_game),
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontal = landscape
+            ) {
+                close()
+                cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_EXPORT_LOGS)
+            }
+            LibraryActionTileCompat(
                 Icons.Outlined.AdminPanelSettings,
                 uiStr(R.string.l_gd_run_admin),
                 Modifier.fillMaxWidth().padding(top = 8.dp),

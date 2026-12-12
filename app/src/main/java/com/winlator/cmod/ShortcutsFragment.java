@@ -519,6 +519,21 @@ public class ShortcutsFragment extends Fragment {
         else if (LibraryComposeHost.ACTION_EXPORT.equals(action)) {
             exportShortcut(shortcut);
         }
+        else if (LibraryComposeHost.ACTION_EXPORT_LOGS.equals(action)) {
+            Context appContext = context.getApplicationContext();
+            java.util.concurrent.Executors.newSingleThreadExecutor().execute(() -> {
+                File zip = com.winlator.cmod.session.LogExporter.exportGame(appContext, shortcut);
+                if (getActivity() == null) return;
+                getActivity().runOnUiThread(() -> {
+                    if (zip == null) {
+                        Toast.makeText(context, R.string.diag_export_empty, Toast.LENGTH_SHORT).show();
+                    } else {
+                        com.winlator.cmod.session.LogExporter.share(context, zip);
+                        Toast.makeText(context, getString(R.string.diag_export_done, zip.getName()), Toast.LENGTH_LONG).show();
+                    }
+                });
+            });
+        }
         else if (LibraryComposeHost.ACTION_PRESETS.equals(action)) {
             com.winlator.cmod.ui.presets.CommunityPresetsDialog.show(context, shortcut);
         }

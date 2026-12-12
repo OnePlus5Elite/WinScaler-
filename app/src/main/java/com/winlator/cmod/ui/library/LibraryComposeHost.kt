@@ -87,6 +87,7 @@ object LibraryComposeHost {
     const val ACTION_CLONE = "clone"
     const val ACTION_HOME = "home"
     const val ACTION_EXPORT = "export"
+    const val ACTION_EXPORT_LOGS = "export_logs"
     const val ACTION_REMOVE = "remove"
     const val ACTION_FAVORITE = "favorite"
     const val ACTION_PRESETS = "presets"

@@ -641,6 +641,33 @@ public class SettingsFragment extends Fragment {
             }
 
             @Override
+            public void onExportLogs() {
+                Context context = requireContext().getApplicationContext();
+                Executors.newSingleThreadExecutor().execute(() -> {
+                    File zip = com.winlator.cmod.session.LogExporter.exportAll(context);
+                    if (getActivity() == null) return;
+                    getActivity().runOnUiThread(() -> {
+                        Context uiContext = getContext();
+                        if (uiContext == null) return;
+                        if (zip == null) {
+                            AppUtils.showToast(uiContext, R.string.diag_export_empty);
+                            return;
+                        }
+                        com.winlator.cmod.session.LogExporter.share(uiContext, zip);
+                        AppUtils.showToast(uiContext, uiContext.getString(R.string.diag_export_done, zip.getName()));
+                    });
+                });
+            }
+
+            @Override
+            public void onClearLogs() {
+                ContentDialog.confirm(requireContext(), R.string.diag_clear_confirm, () -> {
+                    com.winlator.cmod.session.SessionLogger.clearAll(requireContext());
+                    AppUtils.showToast(requireContext(), R.string.diag_clear_done);
+                });
+            }
+
+            @Override
             public void onReinstallImageFs() {
                 ContentDialog.confirm(
                         requireContext(),

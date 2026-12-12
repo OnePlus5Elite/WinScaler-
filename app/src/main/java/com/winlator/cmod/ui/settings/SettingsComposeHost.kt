@@ -156,6 +156,8 @@ interface SettingsCallbacks {
     fun onImportSharedPreset()
     fun onContentsUrlChanged(value: String)
     fun onWineDebugChannelsChanged(value: String)
+    fun onExportLogs()
+    fun onClearLogs()
     fun onReinstallImageFs()
     fun onPresetAction(kind: String, id: String, action: String)
 }
@@ -395,6 +397,20 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
                     )
                     GroupDivider()
                     ToggleRow(stringResource(R.string.diag_save_logs), model.sessionLogs) { callbacks.onBooleanChanged("enable_session_logs", it) }
+                    GroupDivider()
+                    NavigationRow(
+                        Icons.Outlined.Storage,
+                        stringResource(R.string.diag_export_all),
+                        stringResource(R.string.diag_export_all_summary),
+                        callbacks::onExportLogs
+                    )
+                    GroupDivider()
+                    NavigationRow(
+                        Icons.Outlined.DeleteOutline,
+                        stringResource(R.string.diag_clear_logs),
+                        stringResource(R.string.diag_clear_logs_summary),
+                        callbacks::onClearLogs
+                    )
                     GroupDivider()
                     ToggleRow(stringResource(R.string.enable_wine_debug), model.wineDebug) { callbacks.onBooleanChanged("enable_wine_debug", it) }
                     if (model.wineDebug) {
